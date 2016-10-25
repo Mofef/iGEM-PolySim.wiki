@@ -10,7 +10,7 @@ import matplotlib.pylab as plt
 %matplotlib inline
 ```
 
-The following library is one that we wrote ourselves. It just contains the basic code that makes up our model of cells and proteins as monomers with binding sites
+The following library is one that we wrote ourselves. It just contains the basic code that makes up our model of cells and  as monomers with binding sites
 
 
 ```python
@@ -30,11 +30,11 @@ def init_monomers(n_cells, n_proteins, n_cell_binding = 30, n_protein_binding = 
     for i in range(n_cells):
         cells.append(Cell(n_cell_binding))
 
-    Protein.n_proteins=0
-    proteins=[]
+    .n_proteins=0
+    =[]
     for i in range(n_proteins):
-        proteins.append(Protein(n_protein_binding))
-    return cells, proteins
+        .append((n_protein_binding))
+    return cells, 
 ```
 
 After we set our monomers in place we need to modell in some way how they interact with each other. The following "polymerize" function does so in a very basic fashion:
@@ -43,14 +43,14 @@ After we set our monomers in place we need to modell in some way how they intera
 
 
 ```python
-def polymerize(cells, proteins):
-    '''polymerizes cells and proteins in a simple way'''
+def polymerize(cells, ):
+    '''polymerizes cells and  in a simple way'''
     free_cell_bindings = []
     for c in cells:
         free_cell_bindings += c.free_bindings
 
     free_protein_bindings = []
-    for p in proteins:
+    for p in :
         free_protein_bindings += p.free_bindings
 
     while len(free_protein_bindings)>0 and len(free_cell_bindings)>0:
@@ -68,7 +68,7 @@ So next we implemented a more sophisticated way of simulating the polymerization
 
 
 ```python
-def polymerize_spacial(cells, proteins, n_protein_binding, concentration=0.01, reactivity=0.2, mobility=0.05, max_time=10.):
+def polymerize_spacial(cells, , n_protein_binding, concentration=0.01, reactivity=0.2, mobility=0.05, max_time=10.):
     '''simulates polymerization in a more sophisticated way'''
     time = 0.
     position_variance = 1.
@@ -76,7 +76,7 @@ def polymerize_spacial(cells, proteins, n_protein_binding, concentration=0.01, r
     2 * np.pi * position_variance ** 2)
 
     free_protein_bindings = []
-    for p in proteins:
+    for p in :
         free_protein_bindings += p.free_bindings
 
     while (time < max_time):
@@ -87,14 +87,14 @@ def polymerize_spacial(cells, proteins, n_protein_binding, concentration=0.01, r
             p_binding_idx = np.random.randint(len(free_protein_bindings))
             p_binding = free_protein_bindings[p_binding_idx]
             
-            # do tests on parent protein
+            # do tests on parent 
             p = p_binding.parent
             # all monomers get assigned an individual increasing id at creation
             # we use this id to calculate a position by assuming
             # that at creation the cells are put on a line with equal distance to echa other
             
             # the lower to concentration, the higher the distance
-            p_pos = float(p.id) / (len(proteins) * concentration)
+            p_pos = float(p.id) / (len() * concentration)
             # (float) idx of nearest cell
             c_id_mean = p_pos * len(cells) * concentration
             # max distance of reachable cells from nearest cell
@@ -113,7 +113,7 @@ def polymerize_spacial(cells, proteins, n_protein_binding, concentration=0.01, r
             # we calculate the probability of each candidate cell to bind as a gaussian pdf of the distance
             min_distance = max(p_pos - position_variance * 3.2, 0) - p_pos
             max_distance = min(-p_pos + position_variance * 3.2,
-                               len(proteins) - 1 / len(proteins) / concentration) + p_pos
+                               len() - 1 / len() / concentration) + p_pos
             probabilities = np.arange(min_distance, max_distance,
                                       (max_distance - min_distance) / len(candidate_cells))[:len(candidate_cells)]
             probabilities = distance_binding_probability(probabilities)
@@ -133,12 +133,12 @@ def polymerize_spacial(cells, proteins, n_protein_binding, concentration=0.01, r
             protein_partners = list(set([b.partner.parent for b in p.bindings if b.partner is not None]))
             #this way we know how many different cells it's bound to
             if len(protein_partners) == 1:
-                # if a protein is already attatched to a cell it will most likely not bind to other cells
+                # if a  is already attatched to a cell it will most likely not bind to other cells
                 # but there is a chance of 10%
                 if cell not in protein_partners and np.random.rand()<0.9:
                     continue
             if len(protein_partners)>1 and cell not in protein_partners:
-                # if a protein was binding to two cells already, it will not bind to any other
+                # if a  was binding to two cells already, it will not bind to any other
                 continue
             # if we made it this far without running into any of the "continue"s we are ready to bind!
             # so the next free binding of the cell will react to our NPBS
@@ -178,8 +178,8 @@ We will clarify the difference between the two graphing methods graphically afte
 
 
 ```python
-def cell_graph(cells,proteins,draw=False):
-    '''vertices are cells, cells connected via a protein are connected in the graph with an edge'''
+def cell_graph(cells,,draw=False):
+    '''vertices are cells, cells connected via a  are connected in the graph with an edge'''
     g = Graph(directed=False)
 
     vertices = list(g.add_vertex(len(cells)))
@@ -204,7 +204,7 @@ def cell_graph(cells,proteins,draw=False):
 
 
 ```python
-def pc_graph(cells, proteins, draw=False):
+def pc_graph(cells, , draw=False):
     g = Graph(directed=False)
 
     v_size = g.new_vertex_property("int")
@@ -213,7 +213,7 @@ def pc_graph(cells, proteins, draw=False):
         cell.vertex = g.add_vertex()
         v_size[cell.vertex] = 120
 
-    for p in proteins:
+    for p in :
         p.vertex=g.add_vertex()
         v_size[p.vertex] = 40
         for b in p.bindings:
@@ -232,8 +232,8 @@ To make the difference more clear lets just run an experiment and visualize the 
 
 
 ```python
-cells, proteins = init_monomers(n_cells=30, n_proteins=200, n_cell_binding = 300, n_protein_binding = 4)
-polymerize_spacial(cells, proteins, n_protein_binding=4, 
+cells,  = init_monomers(n_cells=30, n_proteins=200, n_cell_binding = 300, n_protein_binding = 4)
+polymerize_spacial(cells, , n_protein_binding=4, 
                    concentration=0.02, reactivity=0.1, mobility=0.05, max_time=3.0)
 ```
 
@@ -248,11 +248,11 @@ The experiment is done. Now let's visualize it
 
 
 ```python
-cell_graph(cells,proteins,draw=True)
+cell_graph(cells,,draw=True)
 ```
 
 
-![png](output_21_0.png)
+[[output_21_0.png]]
 
 
 
@@ -266,11 +266,11 @@ And now the same experimental result with the other visualization
 
 
 ```python
-pc_graph(cells,proteins,draw=True)
+pc_graph(cells,,draw=True)
 ```
 
 
-![png](output_23_0.png)
+[[output_23_0.png]]
 
 
 
@@ -280,7 +280,7 @@ pc_graph(cells,proteins,draw=True)
 
 
 
-The second graph shows not only how the interconnection between the idnividual cells is but also visualizes how many NP are "lost" by just sticking to a single cell without forming an connection to others. Furthermore one can see how many differnt proteins connect two cells.
+The second graph shows not only how the interconnection between the idnividual cells is but also visualizes how many NP are "lost" by just sticking to a single cell without forming an connection to others. Furthermore one can see how many differnt  connect two cells.
 
 ### More experiments
 
@@ -291,11 +291,11 @@ To make this task a bit easier we defien a small helper function that initialize
 
 ```python
 def random_graph(graph_method, n_cells, n_proteins, n_cell_binding = 30, n_protein_binding = 4,concentration=0.02,reactivity=0.01,mobility=0.1,max_time=2.):
-#    cells,proteins=init_monomers(n_cells, n_proteins, n_cell_binding, n_protein_binding)
-#    polymerize(cells,proteins)
-    cells,proteins=init_monomers(n_cells, n_proteins, n_cell_binding = n_cell_binding, n_protein_binding = n_protein_binding)
-    polymerize_spacial(cells, proteins, n_protein_binding=n_protein_binding, concentration=concentration, reactivity=reactivity, mobility=mobility, max_time=max_time)
-    return graph_method(cells,proteins,draw),cells,proteins
+#    cells,=init_monomers(n_cells, n_proteins, n_cell_binding, n_protein_binding)
+#    polymerize(cells,)
+    cells,=init_monomers(n_cells, n_proteins, n_cell_binding = n_cell_binding, n_protein_binding = n_protein_binding)
+    polymerize_spacial(cells, , n_protein_binding=n_protein_binding, concentration=concentration, reactivity=reactivity, mobility=mobility, max_time=max_time)
+    return graph_method(cells,,draw),cells,
 ```
 
 As long as we want to see a rendered result we just switch the draw variable to True
@@ -314,10 +314,10 @@ _=random_graph(cell_graph, 30, 120, n_cell_binding=400, n_protein_binding=4,
 ```
 
 
-![png](output_31_0.png)
+[[output_31_0.png]]
 
 
-Hmmm somehow there are many individual clusters... Maybe we can increase the number of networking proteins
+Hmmm somehow there are many individual clusters... Maybe we can increase the number of networking 
 
 
 ```python
@@ -326,7 +326,7 @@ _=random_graph(cell_graph, 30, 200, n_cell_binding=400, n_protein_binding=4,
 ```
 
 
-![png](output_33_0.png)
+[[output_33_0.png]]
 
 
 Ok, that ooks a bit better already. What if we give it a bit more time to react?
@@ -338,7 +338,7 @@ _=random_graph(cell_graph, 30, 200, n_cell_binding=400, n_protein_binding=4,
 ```
 
 
-![png](output_35_0.png)
+[[output_35_0.png]]
 
 
 Great! Now everything is connected!
@@ -347,7 +347,7 @@ Great! Now everything is connected!
 
 But maybe we need the reaction to happen fast. So lets put the simulated time back to 5 and try out a lot of different NP concentrations. 
 
-And using graph theoretical metrics we can maybe find a sweet spot with the perfect amount of protein for a certain amount of cells.
+And using graph theoretical metrics we can maybe find a sweet spot with the perfect amount of  for a certain amount of cells.
 
 But first let's turn of the drawing
 
@@ -363,7 +363,7 @@ draw=False
 n_cells=30
 for n_proteins in np.arange(-1.5,4.0,0.1):
     n_proteins = int(n_cells*10**n_proteins)
-    g,cells,proteins = random_graph(cell_graph, n_cells, n_proteins, n_cell_binding=400, n_protein_binding=4,
+    g,cells, = random_graph(cell_graph, n_cells, n_proteins, n_cell_binding=400, n_protein_binding=4,
                                     concentration=0.02, reactivity=0.1, mobility=0.05, max_time=1.0)
     
     global_clustering = clustering.global_clustering(g)[0]
@@ -385,7 +385,7 @@ for n_proteins in np.arange(-1.5,4.0,0.1):
     
     n_free_protein_bindings = 0
     n_free_proteins = 0
-    for p in proteins:
+    for p in :
         p_free = len(list(p.free_bindings))
         n_free_protein_bindings += p_free
         
@@ -455,20 +455,20 @@ for n_proteins in np.arange(-1.5,4.0,0.1):
 
     <ipython-input-169-31496c86d87d> in <module>()
           5     n_proteins = int(n_cells*10**n_proteins)
-          6     g,cells,proteins = random_graph(cell_graph, n_cells, n_proteins, n_cell_binding=400, n_protein_binding=4,
+          6     g,cells, = random_graph(cell_graph, n_cells, n_proteins, n_cell_binding=400, n_protein_binding=4,
     ----> 7                                     concentration=0.02, reactivity=0.1, mobility=0.05, max_time=1.0)
           8 
           9     global_clustering = clustering.global_clustering(g)[0]
 
 
     <ipython-input-144-8d61d150c73b> in random_graph(graph_method, n_cells, n_proteins, n_cell_binding, n_protein_binding, concentration, reactivity, mobility, max_time)
-          3 #    polymerize(cells,proteins)
-          4     cells,proteins=init_monomers(n_cells, n_proteins, n_cell_binding = n_cell_binding, n_protein_binding = n_protein_binding)
-    ----> 5     polymerize_spacial(cells, proteins, n_protein_binding=n_protein_binding, concentration=concentration, reactivity=reactivity, mobility=mobility, max_time=max_time)
-          6     return graph_method(cells,proteins,draw),cells,proteins
+          3 #    polymerize(cells,)
+          4     cells,=init_monomers(n_cells, n_proteins, n_cell_binding = n_cell_binding, n_protein_binding = n_protein_binding)
+    ----> 5     polymerize_spacial(cells, , n_protein_binding=n_protein_binding, concentration=concentration, reactivity=reactivity, mobility=mobility, max_time=max_time)
+          6     return graph_method(cells,,draw),cells,
 
 
-    <ipython-input-49-bba830e73fd1> in polymerize_spacial(cells, proteins, n_protein_binding, concentration, reactivity, mobility, max_time)
+    <ipython-input-49-bba830e73fd1> in polymerize_spacial(cells, , n_protein_binding, concentration, reactivity, mobility, max_time)
          39             cell = np.random.choice(candidate_cells, p=probabilities)
          40             try:
     ---> 41                 cell.free_bindings.next()
@@ -476,7 +476,7 @@ for n_proteins in np.arange(-1.5,4.0,0.1):
          43                 # no free bindings left in this cell
 
 
-    /home/moses/ownCloud/Projekte/iGEM/modelling/monomers.pyc in <genexpr>((b,))
+    /home/moses/ownCloud/Projekte//modelling/monomers.pyc in <genexpr>((b,))
          15     @property
          16     def free_bindings(self):
     ---> 17         return (b for b in self.bindings if b.partner is None)
@@ -519,7 +519,7 @@ for i,result in enumerate(results):
 
 
 
-![png](output_42_1.png)
+[[output_42_1.png]]
 
 
 
@@ -536,14 +536,14 @@ g = Graph(directed=False)
 v_size = g.new_vertex_property("int",val=20)
 v_group = g.new_vertex_property("int32_t")
 
-#v_color = vprop_vint = g.new_vertex_property("vector<int>", vals=[])
+#v_color = vprop_vint = g.new_vertex_property("<int>", vals=[])
 
 #cell_vertices = list(g.add_vertex(n_cells))
 for cell in cells:
     cell.vertex = g.add_vertex()
     v_size[cell.vertex] = 100
 
-for p in proteins:
+for p in :
     last_vertex = None
     for b in p.bindings:
         b.vertex=g.add_vertex()
